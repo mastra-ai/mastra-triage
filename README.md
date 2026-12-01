@@ -270,7 +270,7 @@ Cron Trigger
 
 Used by both `triageWorkflow` and `discordToGithubWorkflow` to classify issues.
 
-**Model:** `openai/gpt-4o-mini`
+**Model:** `mastra/openai/gpt-4o-mini` (via Mastra Gateway)
 
 **Capabilities:**
 - Analyzes issue/thread title and content
@@ -281,7 +281,7 @@ Used by both `triageWorkflow` and `discordToGithubWorkflow` to classify issues.
 
 Used by both `triageWorkflow` and `discordToGithubWorkflow` to estimate issue complexity.
 
-**Model:** `openai/gpt-4o-mini`
+**Model:** `mastra/openai/gpt-4o-mini` (via Mastra Gateway)
 
 **Capabilities:**
 - Estimates effort required to resolve the issue
@@ -340,10 +340,36 @@ src/mastra/
 
 | Variable | Description |
 |----------|-------------|
-| `DISCORD_BOT_TOKEN` | Discord bot token for accessing the Mastra server |
-| `GITHUB_PERSONAL_ACCESS_TOKEN` | GitHub token for issue management |
+| `DISCORD_CONNECTION_ID` | Mastra Connect connection ID for the Discord bot used on the Mastra server |
+| `GITHUB_CONNECTION_ID` | Mastra Connect connection ID for the GitHub account used for issue management |
+| `MASTRA_PLATFORM_ACCESS_TOKEN` | Mastra platform access token, used by `@mastra/connect` to call the Connect proxy |
+| `MASTRA_PROJECT_ID` | Mastra platform project that owns the Connect connections |
 | `MASTRA_JWT_SECRET` | JWT secret for Mastra Cloud authentication |
+| `MASTRA_GATEWAY_API_KEY` | Mastra Gateway API key, used for all agent model calls (`mastra/...` models) |
 | `MASTRA_DEV` | Set to `"true"` for debug logging |
+
+### GitHub access (Mastra Connect)
+
+GitHub credentials are managed by [Mastra Connect](https://mastra.ai/docs/mastra-platform/connect) instead of a personal access token:
+
+```bash
+# Create a platform access token, save it as MASTRA_PLATFORM_ACCESS_TOKEN
+mastra auth tokens create triage-nurse
+
+# Authorize the GitHub account (installs the Mastra GitHub App)
+mastra connect add github
+
+# Print the connection ID (mastra connect list only shows status)
+node --env-file=.env -e "import('@mastra/connect').then(async ({ ConnectClient }) => console.log(await new ConnectClient().listConnections({ providerKeys: ['github'] })))"
+```
+
+Set `GITHUB_CONNECTION_ID` to the connection's `id` (e.g. `git_...`). GitHub connections are GitHub App installations, so the app never receives a token: Octokit's requests are sent through the Connect proxy, which authenticates them on the platform. The GitHub App must be installed on `mastra-ai/mastra` with issue read/write access.
+
+### Discord access (Mastra Connect)
+
+The Discord bot token is also stored in Mastra Connect. Run `mastra connect add discord` and paste the bot token from the [Discord Developer Portal](https://discord.com/developers/applications) (the bot needs the **Message Content Intent**). Find the connection ID with the same `listConnections` command, using `providerKeys: ['discord']`, and set it as `DISCORD_CONNECTION_ID`.
+
+The app fetches the bot token with `credential()` from `@mastra/connect` when it starts its Discord client. Rotating the token in Connect takes effect after a restart.
 
 ---
 

@@ -44,5 +44,5 @@ Examples (follow these patterns):
 - Message: "I disagree; this architecture is overcomplicated and slow."
   action: allow
   safeReply: ""`,
-  model: 'openai/gpt-4o-mini',
+  model: 'mastra/openai/gpt-4o-mini',
 });

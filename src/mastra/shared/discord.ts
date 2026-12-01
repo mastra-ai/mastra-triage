@@ -1,22 +1,31 @@
-import { IMastraLogger } from '@mastra/core/logger';
+import { credential } from '@mastra/connect';
+import type { IMastraLogger } from '@mastra/core/logger';
 import { Client, GatewayIntentBits } from 'discord.js';
 
 let discordClientPromise: Promise<Client> | null = null;
 
-const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
+async function getBotToken() {
+  const connectionId = process.env.DISCORD_CONNECTION_ID;
+  if (!connectionId) {
+    throw new Error('DISCORD_CONNECTION_ID is not set. Run `mastra connect add discord` and set the connection ID.');
+  }
 
-async function createDiscordClient(logger?: IMastraLogger) {
+  // Connect stores the Discord bot token as the connection's API key.
+  const cred = await credential(connectionId);
+  if (cred.type !== 'api_key') {
+    throw new Error(`Discord connection ${connectionId} returned a ${cred.type} credential, expected a bot token.`);
+  }
+
+  return cred.apiKey;
+}
+
+async function createDiscordClient() {
   const discordClient = new Client({
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
   });
 
-  if (!BOT_TOKEN) {
-    console.warn('DISCORD_BOT_TOKEN is not set in environment variables');
-  } else {
-    await discordClient.login(BOT_TOKEN).catch(err => {
-      logger?.error('Error logging in to Discord', err);
-    });
-  }
+  const botToken = await getBotToken();
+  await discordClient.login(botToken);
 
   if (!discordClient.isReady()) {
     await new Promise(resolve => discordClient.once('clientReady', resolve));
@@ -27,7 +36,12 @@ async function createDiscordClient(logger?: IMastraLogger) {
 
 export async function getDiscordClient(logger?: IMastraLogger) {
   if (!discordClientPromise) {
-    discordClientPromise = createDiscordClient(logger);
+    discordClientPromise = createDiscordClient().catch(error => {
+      logger?.error('Error connecting to Discord', { error });
+      // Let the next caller retry instead of reusing a failed setup.
+      discordClientPromise = null;
+      throw error;
+    });
   }
 
   return discordClientPromise;

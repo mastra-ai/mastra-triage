@@ -326,7 +326,13 @@ export async function initializeDiscordModerationBot(mastra: Mastra): Promise<vo
     return;
   }
 
-  const discordClient = await getDiscordClient(logger);
+  let discordClient: Awaited<ReturnType<typeof getDiscordClient>>;
+  try {
+    discordClient = await getDiscordClient(logger);
+  } catch (error) {
+    logger?.warn('Discord moderation bot disabled: could not connect to Discord', { error });
+    return;
+  }
 
   discordClient.on('interactionCreate', async interaction => {
     if (!interaction.isButton()) {
