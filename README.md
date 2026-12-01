@@ -270,7 +270,7 @@ Cron Trigger
 
 Used by both `triageWorkflow` and `discordToGithubWorkflow` to classify issues.
 
-**Model:** `openai/gpt-4o-mini`
+**Model:** `mastra/openai/gpt-4o-mini` (via Mastra Gateway)
 
 **Capabilities:**
 - Analyzes issue/thread title and content
@@ -281,7 +281,7 @@ Used by both `triageWorkflow` and `discordToGithubWorkflow` to classify issues.
 
 Used by both `triageWorkflow` and `discordToGithubWorkflow` to estimate issue complexity.
 
-**Model:** `openai/gpt-4o-mini`
+**Model:** `mastra/openai/gpt-4o-mini` (via Mastra Gateway)
 
 **Capabilities:**
 - Estimates effort required to resolve the issue
@@ -343,6 +343,7 @@ src/mastra/
 | `DISCORD_BOT_TOKEN` | Discord bot token for accessing the Mastra server |
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | GitHub token for issue management |
 | `MASTRA_JWT_SECRET` | JWT secret for Mastra Cloud authentication |
+| `MASTRA_GATEWAY_API_KEY` | Mastra Gateway API key, used for all agent model calls (`mastra/...` models) |
 | `MASTRA_DEV` | Set to `"true"` for debug logging |
 
 ---

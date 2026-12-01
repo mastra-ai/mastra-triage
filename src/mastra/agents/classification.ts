@@ -43,7 +43,7 @@ Examples:
 - **Examples**: Example projects, sample code issues
 
 Select multiple labels if the issue spans multiple areas, but be conservative - fewer accurate labels are better than many tangential ones.`,
-  model: 'openai/gpt-4o-mini',
+  model: 'mastra/openai/gpt-4o-mini',
 });
 
 export const effortImpactAgent = new Agent({
@@ -66,5 +66,5 @@ Your task is to analyze the given issue and estimate:
    - High: Affects many users, critical bug, blocking issue, security concern
 
 Be conservative with estimates. When in doubt, estimate higher effort and lower impact.`,
-  model: 'openai/gpt-4o-mini',
+  model: 'mastra/openai/gpt-4o-mini',
 });
