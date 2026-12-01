@@ -340,7 +340,7 @@ src/mastra/
 
 | Variable | Description |
 |----------|-------------|
-| `DISCORD_BOT_TOKEN` | Discord bot token for accessing the Mastra server |
+| `DISCORD_CONNECTION_ID` | Mastra Connect connection ID for the Discord bot used on the Mastra server |
 | `GITHUB_CONNECTION_ID` | Mastra Connect connection ID for the GitHub account used for issue management |
 | `MASTRA_PLATFORM_ACCESS_TOKEN` | Mastra platform access token, used by `@mastra/connect` to call the Connect proxy |
 | `MASTRA_PROJECT_ID` | Mastra platform project that owns the Connect connections |
@@ -364,6 +364,12 @@ node --env-file=.env -e "import('@mastra/connect').then(async ({ ConnectClient }
 ```
 
 Set `GITHUB_CONNECTION_ID` to the connection's `id` (e.g. `git_...`). GitHub connections are GitHub App installations, so the app never receives a token: Octokit's requests are sent through the Connect proxy, which authenticates them on the platform. The GitHub App must be installed on `mastra-ai/mastra` with issue read/write access.
+
+### Discord access (Mastra Connect)
+
+The Discord bot token is also stored in Mastra Connect. Run `mastra connect add discord` and paste the bot token from the [Discord Developer Portal](https://discord.com/developers/applications) (the bot needs the **Message Content Intent**). Find the connection ID with the same `listConnections` command, using `providerKeys: ['discord']`, and set it as `DISCORD_CONNECTION_ID`.
+
+The app fetches the bot token with `credential()` from `@mastra/connect` when it starts its Discord client. Rotating the token in Connect takes effect after a restart.
 
 ---
 
